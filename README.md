@@ -1,4 +1,5 @@
 # Bardak Robotu 5x5
+https://mehmetdoqan.github.io/bardak_robotu/
 
 Bardaklarla kodlamanın 5x5 karelik matta oynanan oyunu. 5x5 karelik matta tekerlekli bir köprü robot gezer (3B: Three.js oyun motoru dosyanın içinde, internet gerekmez; kamera parmakla döner); çocukların yazdığı koda göre bardağın olduğu kareye gider, bardağı alır, yıldızlı hedef kareye taşır ve bırakır. Halkalı mat ve robot kollu ilk oyun ayrı bir depoda: https://github.com/mehmetdoqan/bardak_kodlama_v1
 
