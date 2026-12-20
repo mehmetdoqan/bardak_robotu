@@ -515,7 +515,7 @@ function dragMove(e) {
     const m = document.createElement('div'); m.id = 'dropMark'; m.hidden = true; $('prog').append(m);
   }
   e.preventDefault();
-  const g = $('dragGhost'); if (g) g.style.transform = `translate(${e.clientX - 38}px, ${e.clientY - 38}px)`;
+  const g = $('dragGhost'); if (g) { const hw = (g.offsetWidth || 76) / 2; g.style.transform = `translate(${e.clientX - hw}px, ${e.clientY - hw}px)`; }
   placeMark(e.clientX, e.clientY);
 }
 function dragEnd(e, cancel) {
@@ -623,7 +623,7 @@ function paletteInit() {
 }
 function fit() {
   const m = document.querySelector('main'); if (!m || typeof getComputedStyle !== 'function') return;
-  if (matchMedia('(max-width:900px),(orientation:portrait)').matches) { m.style.gridTemplateColumns = ''; return; }
+  if (matchMedia('(orientation:portrait),(max-width:600px)').matches) { m.style.gridTemplateColumns = ''; return; }
   const cs = getComputedStyle(m);
   const h = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const w = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);

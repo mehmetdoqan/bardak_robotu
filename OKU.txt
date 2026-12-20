@@ -12,6 +12,8 @@ Oyun
   Bırak: halka bardağı karedeki bardakların üstüne indirir.
 - Kamera: matı parmakla ya da fareyle sürükleyerek döndür, iki parmakla ya da tekerlekle
   yaklaş/uzaklaş. Sağ alttaki "Kamera" düğmesi ilk görünüşe döndürür.
+- Telefonda (dik): mat üstte, hedef cümlesi altında, kod şeridi, komutlar ve Çalıştır en altta;
+  hepsi kaydırmadan tek ekranda. Üst çubuktaki düğmeler sağa-sola kaydırılarak görülür.
 - Tarayıcı 3B çizimi (WebGL) desteklemezse oyun kendiliğinden eski eğik çizime geçer.
 - Komutlar (Ayarlar'dan seçilir):
     Robot gibi (Doc robotu gibi):

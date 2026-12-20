@@ -1,6 +1,6 @@
 const { JSDOM, VirtualConsole } = require('jsdom'); const vc = new VirtualConsole(); vc.on('jsdomError', e => { if (!/Not implemented/.test(e.message)) console.log('JSDOM ERR', e.message, (e.detail && e.detail.stack || '').split('\n').slice(0,3).join(' | ')); }); vc.on('error', e => console.log('CONSOLE ERR', e)); const fs = require('fs'); const { PNG } = require('pngjs');
 const html = fs.readFileSync(process.argv[2], 'utf8');
-const W0 = 600, H0 = 480;
+const W0 = +(process.env.W0 || 600), H0 = +(process.env.H0 || 480);
 const gl = require('gl')(W0, H0, { preserveDrawingBuffer: true, antialias: true });
 let traced = 0;
 for (const k of Object.getOwnPropertyNames(Object.getPrototypeOf(gl)).concat(Object.keys(gl))) {
@@ -9,6 +9,8 @@ for (const k of Object.getOwnPropertyNames(Object.getPrototypeOf(gl)).concat(Obj
 }
 const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, beforeParse(win) {
   for (const n of ['Float32Array','Float64Array','Int8Array','Int16Array','Int32Array','Uint8Array','Uint8ClampedArray','Uint16Array','Uint32Array','ArrayBuffer','DataView']) win[n] = globalThis[n];
+  Object.defineProperty(win.HTMLElement.prototype, 'clientWidth', { get() { return this.id === 'stage' ? W0 : 0; } });
+  Object.defineProperty(win.HTMLElement.prototype, 'clientHeight', { get() { return this.id === 'stage' ? H0 : 0; } });
   win.matchMedia = () => ({ matches: false, addEventListener() {} });
   const orig = win.HTMLCanvasElement.prototype.getContext;
   win.HTMLCanvasElement.prototype.getContext = function (t) { if (t === 'webgl' || t === 'experimental-webgl') return gl; if (t === 'webgl2') return null; return null; };
@@ -16,7 +18,7 @@ const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true
   win.addEventListener('error', e => console.log('PAGE ERROR', e.message));
 } });
 const win = dom.window, doc = win.document, $ = id => doc.getElementById(id);
-const shot = n => { const px = new Uint8Array(W0 * H0 * 4); gl.readPixels(0, 0, W0, H0, gl.RGBA, gl.UNSIGNED_BYTE, px); const p = new PNG({ width: W0, height: H0 }); for (let y = 0; y < H0; y++) for (let x = 0; x < W0; x++) { const s = ((H0 - 1 - y) * W0 + x) * 4, d = (y * W0 + x) * 4; const a = px[s + 3] / 255; p.data[d] = px[s] + (1 - a) * 225; p.data[d + 1] = px[s + 1] + (1 - a) * 238; p.data[d + 2] = px[s + 2] + (1 - a) * 250; p.data[d + 3] = 255; } fs.writeFileSync(`/tmp/r5/tools/it_${n}.png`, PNG.sync.write(p)); };
+const shot = n => { const px = new Uint8Array(W0 * H0 * 4); gl.readPixels(0, 0, W0, H0, gl.RGBA, gl.UNSIGNED_BYTE, px); const p = new PNG({ width: W0, height: H0 }); for (let y = 0; y < H0; y++) for (let x = 0; x < W0; x++) { const s = ((H0 - 1 - y) * W0 + x) * 4, d = (y * W0 + x) * 4; const a = px[s + 3] / 255; p.data[d] = px[s] + (1 - a) * 225; p.data[d + 1] = px[s + 1] + (1 - a) * 238; p.data[d + 2] = px[s + 2] + (1 - a) * 250; p.data[d + 3] = 255; } fs.writeFileSync(`/tmp/r5/tools/it${process.env.TAG||''}_${n}.png`, PNG.sync.write(p)); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const click = id => $(id).click();
 (async () => {

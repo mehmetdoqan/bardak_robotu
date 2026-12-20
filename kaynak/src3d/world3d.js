@@ -244,7 +244,8 @@ export function create(container, opts = {}) {
     const w = container.clientWidth || 600, h = container.clientHeight || 480;
     if (w === w0 && h === h0) return; w0 = w; h0 = h;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    camera.fov = w / h < 1.05 ? 46 : 38; camera.updateProjectionMatrix(); dirty = true;
+    const asp = w / h, HF = 2 * Math.atan(Math.tan(38 * Math.PI / 360) * 1.34);
+    camera.fov = asp >= 1.34 ? 38 : Math.min(75, 2 * Math.atan(Math.tan(HF / 2) / asp) * 180 / Math.PI); camera.updateProjectionMatrix(); dirty = true;
   }
   function tick(t) {
     resize();
