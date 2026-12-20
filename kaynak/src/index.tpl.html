@@ -156,6 +156,26 @@ label.opt input{width:26px;height:26px}
 #confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
 #confetti i{position:absolute;top:-30px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s ease-in forwards}
 @keyframes fall{to{transform:translate(var(--d),110vh) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.lbl{font-family:'Baloo 2',sans-serif;font-weight:700;fill:#b07800}
+.lvlno{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:40px;fill:#146f78}
+#lvlBox{display:flex;flex-direction:column;gap:12px;min-height:0;height:100%;overflow:auto}
+#goalText{margin:0;font-size:22px;line-height:1.35;background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.chip{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-3px;border:2px solid #4d4d44;margin:0 2px}
+#goalList{display:flex;flex-wrap:wrap;gap:10px}
+.goal{display:flex;align-items:center;gap:8px;background:var(--soft);border:3px solid var(--line);border-radius:14px;padding:6px 12px;font-weight:700;font-size:18px}
+.goal svg{width:42px;height:56px}
+.goal.ok{border-color:var(--go);background:light-dark(#ecffe8,#1d4a2a)}
+.goal .tick{color:var(--go);font-size:24px}
+#freeBox{display:flex;flex-direction:column;gap:10px}
+.tool{min-width:96px}
+.tool[aria-pressed=true]{background:#ffd400;border-color:#c9a400;color:#1d1d1b}
+.sw{width:54px;height:54px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 5px #1d1d1b}
+body.serbest #stage [data-cell]{cursor:pointer}
+.grid5{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pick .lnum{position:absolute;left:6px;top:4px;background:#146f78;color:#fff;border-radius:8px;padding:2px 8px;font-size:18px;line-height:1.2;font-weight:800}
 /* küçük ekran: düğmeler ve kod şeridi küçülür */
 @media (orientation:portrait),(max-width:900px),(max-height:620px){
   header{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:5px 8px;scrollbar-width:none}
@@ -210,7 +230,8 @@ label.opt input{width:26px;height:26px}
   aside{flex:none;gap:5px}
   #lvlBox{height:auto;overflow:visible;gap:4px}
   #lvlBox .cardHead,#goalList,#lvlBox .row,#starNote{display:none}
-  #goalText{font-size:15px;padding:5px 10px;border-radius:10px;max-height:4.4em;overflow:auto}
+  #goalText{font-size:14px;line-height:1.25;padding:4px 8px;border-radius:8px;border-width:1px;max-height:2.8em;overflow:hidden}
+  #goalText .chip{width:14px;height:14px;vertical-align:-2px}
   #freeBox{gap:5px}
   #freeBox h2,#freeBox>p,#toolNote{display:none}
   #freeBox .row{flex-wrap:nowrap;overflow-x:auto;gap:5px}
@@ -222,26 +243,6 @@ label.opt input{width:26px;height:26px}
   #lvlBox .cardHead h2{font-size:22px}
   #goalList,#starNote{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-.lbl{font-family:'Baloo 2',sans-serif;font-weight:700;fill:#b07800}
-.lvlno{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:40px;fill:#146f78}
-#lvlBox{display:flex;flex-direction:column;gap:12px;min-height:0;height:100%;overflow:auto}
-#goalText{margin:0;font-size:22px;line-height:1.35;background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
-.chip{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-3px;border:2px solid #4d4d44;margin:0 2px}
-#goalList{display:flex;flex-wrap:wrap;gap:10px}
-.goal{display:flex;align-items:center;gap:8px;background:var(--soft);border:3px solid var(--line);border-radius:14px;padding:6px 12px;font-weight:700;font-size:18px}
-.goal svg{width:42px;height:56px}
-.goal.ok{border-color:var(--go);background:light-dark(#ecffe8,#1d4a2a)}
-.goal .tick{color:var(--go);font-size:24px}
-#freeBox{display:flex;flex-direction:column;gap:10px}
-.tool{min-width:96px}
-.tool[aria-pressed=true]{background:#ffd400;border-color:#c9a400;color:#1d1d1b}
-.sw{width:54px;height:54px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--line)}
-.sw[aria-pressed=true]{box-shadow:0 0 0 5px #1d1d1b}
-body.serbest #stage [data-cell]{cursor:pointer}
-.grid5{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.pick .lnum{position:absolute;left:6px;top:4px;background:#146f78;color:#fff;border-radius:8px;padding:2px 8px;font-size:18px;line-height:1.2;font-weight:800}
 </style>
 </head>
 <body>
