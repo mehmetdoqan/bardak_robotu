@@ -28,10 +28,17 @@ function prog() { return S.progs[key()] || (S.progs[key()] = []); }
 function cmdOrder() { return CMD_SETS[S.cmdset] || CMD_SETS.robot; }
 
 // ---------- kayıt ----------
-const SAVE_KEYS = ['lvl', 'solved', 'cmdset', 'free', 'sound', 'voice', 'speed'];
+const SAVE_KEYS = ['lvl', 'solved', 'cmdset', 'free', 'sound', 'voice', 'speed', 'lv'];
 function save() { try { const d = {}; for (const k of SAVE_KEYS) d[k] = S[k]; localStorage.setItem('bardakRobotu5.v1', JSON.stringify(d)); } catch (e) {} }
 function load() {
-  try { const d = JSON.parse(localStorage.getItem('bardakRobotu5.v1') || '{}'); for (const k of SAVE_KEYS) if (k in d) S[k] = d[k]; } catch (e) {}
+  try { const d = JSON.parse(localStorage.getItem('bardakRobotu5.v1') || '{}'); for (const k of SAVE_KEYS) if (k in d) S[k] = d[k];
+    // 30 bölümlük sürümden kalan yıldızları yeni bölüm numaralarına taşı
+    if (!d.lv && Object.keys(d).length && typeof LV_MAP1 === 'object') {
+      const sv = {}; for (const [k, v] of Object.entries(S.solved || {})) { const [c, i] = k.split(':'); if (i in LV_MAP1) sv[c + ':' + LV_MAP1[i]] = v; }
+      S.solved = sv; if (S.lvl in LV_MAP1) S.lvl = LV_MAP1[S.lvl];
+    }
+  } catch (e) {}
+  S.lv = 2;
   if (!(S.lvl >= 0 && S.lvl < LEVELS.length)) S.lvl = 0;
   if (!CMD_SETS[S.cmdset]) S.cmdset = 'robot';
   if (typeof S.free !== 'string') S.free = FREE0;
@@ -69,7 +76,7 @@ const view = { skip: null, held: undefined };
 let W = null, K = { CUP_H, CARRY, FORK0, adj: -0.04 };
 function stageInit() {
   const st = $('stage');
-  try { W = window.W3D ? window.W3D.create(st, { onTap: k => { if (S.mode === 'serbest') editCell(k); } }) : null; } catch (e) { W = null; }
+  try { W = window.W3D ? window.W3D.create(st, { onTap: k => { if (S.mode === 'serbest') editCell(k); }, onBot: () => { if (S.mode === 'serbest') return false; liftDemo(); return true; } }) : null; } catch (e) { W = null; }
   if (W) { K = window.W3D.consts; document.body.classList.add('d3'); window.__bardak3d = W; return; }
   let cells = '';
   for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
@@ -318,6 +325,26 @@ function queueDirect(c, free) {
     finally { running = false; dqN--; document.body.classList.remove('running'); }
   });
 }
+// robota dokununca: vinç aşağı inip geri kalkar (ilk anlatım için)
+function liftDemo() {
+  ac();
+  if (running) return;                        // kod çalışırken ya da robot hareket ederken bekle
+  dqN++;
+  dq = dq.then(async () => {
+    running = true; document.body.classList.add('running');
+    const tok = runTok;
+    try {
+      say('Ben bardakları böyle alıyorum.'); bubble('Vinç aşağı iner, bardağı tutar ve yukarı kaldırır.', 'info');
+      const h0 = rob.h, hp = stackAt(G, G.x, G.y).length * K.CUP_H;
+      SND.al && SND.al();
+      await tween(900, t => { rob.h = lerp(h0, hp, t); drawScene(); });
+      await tween(350, () => {});
+      await tween(900, t => { rob.h = lerp(hp, h0, t); drawScene(); });
+      if (tok === runTok) bubble('');
+    } catch (e) { if (e !== STOP) console.error(e); }
+    finally { running = false; dqN--; document.body.classList.remove('running'); }
+  });
+}
 // ---------- tam ekran: robotu serbest yönet ----------
 function freeCmd(c) {
   ac();
@@ -349,6 +376,7 @@ function goalSentence(L) {
   return gs.map(w => {
     if (w.length === 1) return `${chip(w)} <b>${COLORS[w].ad}</b> bardağı aynı renk yıldızlı kareye götür.`;
     const ws = w.split('');
+    if (ws.every(c => c === ws[0])) return `${ws.map(chip).join('')} ${ws.length === 2 ? 'İki' : 'Üç'} ${cname(ws[0])} bardağı ${cname(ws[0])} yıldızlı kareye üst üste koy.`;
     const parts = ws.length === 2 ? [`altta ${cname(ws[0])}`, `üstte ${cname(ws[1])}`] : [`altta ${cname(ws[0])}`, `ortada ${cname(ws[1])}`, `üstte ${cname(ws[2])}`];
     return `${ws.map(chip).join('')} Bu bardakları yıldızlı kareye üst üste koy: ${parts.join(', ')}.`;
   }).join('<br>');
@@ -592,7 +620,7 @@ function bind() {
   $('fbRun').onclick = () => { if (running && dqN === 0) stop(); else if (!running) run(); };
   $('fbReset').onclick = () => { if (running && dqN === 0) return; resetWorld(); bubble('Robot ve bardaklar başa döndü.', 'info'); };
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('mfull')) setMatFull(false); });
-  $('stage').addEventListener('click', e => { if (W || S.mode !== 'serbest') return; const c = e.target.closest('[data-cell]'); if (c) editCell(c.dataset.cell); });
+  $('stage').addEventListener('click', e => { if (W) return; const c = e.target.closest('[data-cell]'); if (!c) return; if (S.mode === 'serbest') editCell(c.dataset.cell); else if (c.dataset.cell === ck(G.x, G.y)) liftDemo(); });
   $('swatches').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) { S.color = b.dataset.col; if (S.tool !== 'bardak' && S.tool !== 'hedef') S.tool = 'bardak'; renderTools(); } });
   document.querySelectorAll('.tool').forEach(b => b.onclick = () => { S.tool = b.dataset.tool; renderTools(); });
   $('freeClear').onclick = () => ask('Matın hepsi boşaltılsın mı?', 'Boşalt', () => { S.free = 'S:0,4,0|C:|G:|K:'; save(); renderSide(); resetWorld(); });

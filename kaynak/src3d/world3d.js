@@ -234,6 +234,8 @@ export function create(container, opts = {}) {
     const r = renderer.domElement.getBoundingClientRect();
     v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(v2, camera);
+    const bh = opts.onBot && ray.intersectObject(bot.R, true)[0];
+    if (bh && opts.onBot()) return;
     const hit = ray.intersectObjects(tiles, false)[0];
     if (hit && opts.onTap) opts.onTap(hit.object.userData.cell);
   });

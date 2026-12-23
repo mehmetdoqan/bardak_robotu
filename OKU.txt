@@ -30,13 +30,18 @@ Oyun
   bir kareye en çok 3 bardak üst üste konur. Bölüm, bütün hedefler tamam olunca ve robotun
   üstünde bardak kalmayınca biter.
 
-Bölümler (30 bölüm, 6 grup, kolaydan zora)
+Bölümler (75 bölüm, 9 grup, her grup kendi içinde kolaydan zora)
   1-5   Düz git: dönmeden git, al, götür
   6-10  Bir kez dön
   11-15 Dönüşler
-  16-20 İki bardak: iki bardağı iki ayrı yere götür
-  21-25 Kayalar: kayaların etrafından dolaş
-  26-30 Kule: bardakları doğru sırayla üst üste diz
+  16-30 İki bardak: iki bardağı iki ayrı yere götür
+  31-45 Kayalar: kayaların etrafından dolaş
+  46-60 Kule: bardakları doğru sırayla üst üste diz
+  61-65 Üst üste 1, Üstten al: üst üste duran bardakları en üsttekinden başlayıp hedefe taşı
+  66-70 Üst üste 2, Yer değiştir: üsttekini boş bir kareye koy, alttakini hedefe götür,
+        sonra boşa koyduğunu alıp hedefte üstüne koy
+  71-75 Üst üste 3, Renkleri topla: iki karedeki karışık bardakları renklerine göre iki hedefte topla
+  Eski sürümde kazanılan yıldızlar yeni bölüm numaralarına taşınır.
   Üstteki "Bölüm 1" düğmesine dokununca bütün bölümler resimli görünür, istediğin seçilir.
   Çözülen bölüm yıldız alır. Kod örnek çözümden uzunsa oyun "daha kısasını bulabilir misiniz?" der.
 
@@ -52,6 +57,8 @@ Düğmeler
   (İleri, Sola dön, Sağa dön ya da yön okları, Al, Bırak) robotu kod yazmadan hemen yönetir;
   yazılan koda dokunmaz. Klavye okları ve A, B tuşları da çalışır. Kodu çalıştır, Baştan ve
   Küçült düğmeleri de oradadır. Esc tuşu küçültür.
+- Robota dokun: vinç halkası aşağı iner, bekler ve geri kalkar; robot "Ben bardakları böyle
+  alıyorum" der. İlk anlatım için. Serbest modda robota dokunmak yine kareyi düzenler.
 - Serbest: matı kendin kur. Renk seç, sonra araç seç ve kareye dokun:
     Bardak koy (en çok 3), Hedef koy (her dokunuş kuleye bir kat ekler), Kaya,
     Robot (başlangıç karesi; robotun karesine dokununca robot döner), Kareyi boşalt.
