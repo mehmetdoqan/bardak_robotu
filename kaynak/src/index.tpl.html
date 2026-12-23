@@ -243,6 +243,24 @@ body.serbest #stage [data-cell]{cursor:pointer}
   #lvlBox .cardHead h2{font-size:22px}
   #goalList,#starNote{display:none}
 }
+/* robotu tam ekranda serbest yönetme */
+#matFullBtn{position:absolute;left:12px;bottom:12px;z-index:2;background:rgba(255,255,255,.92);color:#146f78;border-color:#57a5ae}
+#fullBar{display:none}
+body.mfull{overflow:hidden}
+body.mfull .mat{position:fixed;inset:0;z-index:15;width:100vw!important;height:100dvh!important;max-width:none;aspect-ratio:auto;border-width:12px;border-radius:0;display:flex;flex-direction:column}
+body.mfull #stage{flex:1 1 auto;min-height:0;height:auto}
+body.mfull #matFullBtn{display:none}
+body.mfull #camBtn{bottom:auto;top:12px;right:12px}
+body.mfull .bubble{font-size:26px;right:150px}
+body.mfull #fullBar{display:flex;flex:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 26px;padding:8px;background:#fff}
+#fbCmds{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#fbCmds .cmd{min-width:96px;min-height:84px;font-size:18px}
+#fbCmds .cmd svg{width:46px;height:46px}
+.fbRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.fbRow .btn{min-height:60px;font-size:21px;padding:6px 18px}
+#fbRun{background:var(--go);color:#fff;border:0;box-shadow:0 4px 0 #06602c}
+#fbRun.stop{background:var(--red);box-shadow:0 4px 0 #8e0410}
+@media (max-height:620px),(max-width:700px){#fbCmds .cmd{min-width:70px;min-height:62px;font-size:14px}#fbCmds .cmd svg{width:32px;height:32px}.fbRow .btn{min-height:46px;font-size:16px;padding:4px 12px}body.mfull .bubble{font-size:18px;right:110px}}
 </style>
 </head>
 <body>
@@ -270,6 +288,11 @@ body.serbest #stage [data-cell]{cursor:pointer}
   <section class="mat" aria-label="5x5 mat">
     <div id="stage" role="img" aria-label="Robot ve bardaklar"></div>
     <button class="btn small" id="camBtn" title="Kamerayı ilk hâline getir">Kamera</button>
+    <button class="btn small" id="matFullBtn" aria-pressed="false" title="Robotu tam ekranda serbestçe yönet">⛶ Büyüt</button>
+    <div id="fullBar" aria-label="Robotu yönet">
+      <div id="fbCmds"></div>
+      <div class="fbRow"><button class="btn" id="fbRun">▶ Kodu çalıştır</button><button class="btn" id="fbReset">Baştan</button><button class="btn" id="fbExit">Küçült</button></div>
+    </div>
     <div id="bubble" class="bubble" hidden></div>
   </section>
   <aside>

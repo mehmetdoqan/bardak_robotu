@@ -223,6 +223,7 @@ function resetWorld() {
 function setRunUI() {
   document.body.classList.toggle('running', running);
   $('runBtn').hidden = running; $('stopBtn').hidden = !running;
+  const f = $('fbRun'); if (f) { f.textContent = running ? '■ Dur' : '▶ Kodu çalıştır'; f.classList.toggle('stop', running); }
 }
 async function run() {
   ac();
@@ -283,8 +284,9 @@ function finish() {
   bubble(`Kod bitti. ${gc.done} / ${gc.all} hedef tamam. Robotu izleyip eksik adımı bul.`, 'info');
 }
 function bestLines() { if (S.mode !== 'bolum') return 0; const l = LEVELS[S.lvl]; return compress((S.cmdset === 'ok' ? l.o : l.r).split(' ')).length; }
-function win() {
+function win(free) {
   SND.kazan(); say('Harika! Bardaklar yerinde.');
+  if (free) { bubble('Harika! Bütün bardaklar yerinde.', 'ok'); confetti(); return; }
   const n = prog().length;
   if (S.mode === 'serbest') { bubble(`Harika! Bütün hedefler tamam. ${n} satırlık kod.`, 'ok'); confetti(); return; }
   const k = S.cmdset + ':' + S.lvl;
@@ -296,23 +298,46 @@ function win() {
 }
 
 // Kumanda: komutlar sırayla hemen yapılır
-let dq = Promise.resolve();
-function queueDirect(c) {
+let dq = Promise.resolve(), dqN = 0;
+function queueDirect(c, free) {
+  dqN++;
   dq = dq.then(async () => {
     running = true; document.body.classList.add('running');
     const tok = runTok;
     try {
       say(CMDS[c].ad);
+      const was = isWon(G);
       const r = await act(c);
       if (tok !== runTok) return;
       updateScore();
       if (r.err) {
-        const p = prog(), last = p[p.length - 1]; if (last) { last.n--; if (last.n <= 0) p.pop(); }
-        renderProg(); bubble(ERR[r.err] || 'Bir sorun oldu.', 'err'); say(ERR[r.err] || '');
-      } else { bubble(''); if (isWon(G)) win(); }
+        if (!free) { const p = prog(), last = p[p.length - 1]; if (last) { last.n--; if (last.n <= 0) p.pop(); } renderProg(); }
+        bubble(ERR[r.err] || 'Bir sorun oldu.', 'err'); say(ERR[r.err] || '');
+      } else { bubble(''); if (isWon(G) && !(free && was)) win(free); }
     } catch (e) { if (e !== STOP) console.error(e); }
-    finally { running = false; document.body.classList.remove('running'); }
+    finally { running = false; dqN--; document.body.classList.remove('running'); }
   });
+}
+// ---------- tam ekran: robotu serbest yönet ----------
+function freeCmd(c) {
+  ac();
+  if (!cmdOrder().includes(c)) return;
+  if (running && dqN === 0) return;          // yazılan kod çalışırken bekle
+  if (S.kumanda) { addCmd(c); return; }      // kumandada satırlar koda da yazılır
+  queueDirect(c, true);                       // kod şeridine dokunmaz
+}
+function fullBarInit() {
+  $('fbCmds').innerHTML = cmdOrder().map(c => `<button class="cmd" data-fcmd="${c}">${iconSVG(c)}<span>${CMDS[c].ad}</span></button>`).join('');
+}
+function setMatFull(on) {
+  document.body.classList.toggle('mfull', on);
+  $('matFullBtn').setAttribute('aria-pressed', on);
+  if (on) { fullBarInit(); bubble(S.cmdset === 'ok' ? 'Okluk düğmelerle robotu istediğin kareye götür, Al ve Bırak ile bardak taşı.' : 'İleri, Sola dön ve Sağa dön ile robotu gezdir, Al ve Bırak ile bardak taşı.', 'info'); }
+  try {
+    if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  } catch (e) {}
+  fit();
 }
 
 // ---------- yan panel ----------
@@ -561,6 +586,12 @@ function bind() {
     const i = +b.dataset.i; S.sel = S.sel === i ? -1 : i; SND.tik(); renderProg();
   });
   $('camBtn').onclick = () => { if (W) W.resetCamera(); };
+  $('matFullBtn').onclick = () => setMatFull(true);
+  $('fbExit').onclick = () => setMatFull(false);
+  $('fbCmds').addEventListener('click', e => { const b = e.target.closest('[data-fcmd]'); if (b) freeCmd(b.dataset.fcmd); });
+  $('fbRun').onclick = () => { if (running && dqN === 0) stop(); else if (!running) run(); };
+  $('fbReset').onclick = () => { if (running && dqN === 0) return; resetWorld(); bubble('Robot ve bardaklar başa döndü.', 'info'); };
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('mfull')) setMatFull(false); });
   $('stage').addEventListener('click', e => { if (W || S.mode !== 'serbest') return; const c = e.target.closest('[data-cell]'); if (c) editCell(c.dataset.cell); });
   $('swatches').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) { S.color = b.dataset.col; if (S.tool !== 'bardak' && S.tool !== 'hedef') S.tool = 'bardak'; renderTools(); } });
   document.querySelectorAll('.tool').forEach(b => b.onclick = () => { S.tool = b.dataset.tool; renderTools(); });
@@ -588,9 +619,10 @@ function bind() {
   document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.hidden = true; }));
   document.addEventListener('keydown', e => {
     const open = [...document.querySelectorAll('.dlg')].find(d => !d.hidden);
-    if (e.key === 'Escape') { if (open) open.hidden = true; else if (running) stop(); return; }
+    if (e.key === 'Escape') { if (open) open.hidden = true; else if (running && dqN === 0) stop(); else if (document.body.classList.contains('mfull')) setMatFull(false); return; }
     if (open || e.target.closest('input,select,textarea')) return;
     const m = KEYS[S.cmdset][e.key];
+    if (m && document.body.classList.contains('mfull')) { e.preventDefault(); freeCmd(m); return; }
     if (m) { e.preventDefault(); addCmd(m); return; }
     if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); run(); }
     if (e.key === 'Backspace') { e.preventDefault(); delCmd(); }

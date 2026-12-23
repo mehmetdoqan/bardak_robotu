@@ -48,6 +48,10 @@ Düğmeler
 - Satıra dokununca seçilir: yeni komut onun arkasına eklenir, Sil seçili satırı siler.
 - Hata olursa o satır kırmızı yanar ve robot ne olduğunu yazar.
 - Kumanda: her dokunuşta robot hemen hareket eder (ısınma için).
+- Büyüt (matın sol alt köşesi): mat ve robot bütün ekranı kaplar. Altta büyük komut düğmeleri
+  (İleri, Sola dön, Sağa dön ya da yön okları, Al, Bırak) robotu kod yazmadan hemen yönetir;
+  yazılan koda dokunmaz. Klavye okları ve A, B tuşları da çalışır. Kodu çalıştır, Baştan ve
+  Küçült düğmeleri de oradadır. Esc tuşu küçültür.
 - Serbest: matı kendin kur. Renk seç, sonra araç seç ve kareye dokun:
     Bardak koy (en çok 3), Hedef koy (her dokunuş kuleye bir kat ekler), Kaya,
     Robot (başlangıç karesi; robotun karesine dokununca robot döner), Kareyi boşalt.
